@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 Моя библиотека</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --panel:#ffffff; --ink:#2d2a26; --muted:#8a8378;
+    --accent:#e8813a; --accent2:#3a7d6c; --line:#e6e0d4; --shadow:0 10px 30px rgba(60,50,30,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',Verdana,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+  header{background:linear-gradient(120deg,#3a5a48,#2d4a3e 60%,#243b33);color:#fff;padding:34px 20px 70px;text-align:center;position:relative}
+  header h1{font-size:2rem;letter-spacing:.5px}
+  header p{color:#cfe3d5;margin-top:6px;font-size:.95rem}
+  .topwrap{max-width:1100px;margin:-46px auto 0;padding:0 16px;position:relative;z-index:2}
+  .toolbar{background:var(--panel);border-radius:16px;box-shadow:var(--shadow);padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  #search{flex:1;min-width:180px;padding:11px 14px;border:2px solid var(--line);border-radius:10px;font-size:1rem;outline:none}
+  #search:focus{border-color:var(--accent)}
+  select{padding:11px;border:2px solid var(--line);border-radius:10px;font-size:.95rem;background:#fff;cursor:pointer}
+  .btn{padding:11px 20px;border:none;border-radius:10px;cursor:pointer;font-size:1rem;font-weight:600;transition:.15s}
+  .btn-add{background:var(--accent);color:#fff}
+  .btn-add:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(232,129,58,.4)}
+  .btn-theme{background:var(--line);color:var(--ink)}
+  main{max-width:1100px;margin:26px auto 60px;padding:0 16px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .stat{background:var(--panel);border-radius:12px;padding:10px 18px;box-shadow:var(--shadow);font-size:.9rem;color:var(--muted)}
+  .stat b{color:var(--ink);font-size:1.2rem;display:block}
+  #drop{border:3px dashed #c9c2b2;border-radius:16px;padding:44px 20px;text-align:center;color:var(--muted);margin-bottom:24px;transition:.2s;background:rgba(255,255,255,.4)}
+  #drop.hot{border-color:var(--accent);background:#fff4ea;color:var(--accent)}
+  .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+  .card{background:var(--panel);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:.18s;position:relative;display:flex;flex-direction:column}
+  .card:hover{transform:translateY(-5px) rotate(-.4deg)}
+  .cover{height:210px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:3rem}
+  .c0{background:linear-gradient(135deg,#e8813a,#d95d39)} .c1{background:linear-gradient(135deg,#3a7d6c,#2d5f52)}
+  .c2{background:linear-gradient(135deg,#5b6ee1,#3d4fb0)} .c3{background:linear-gradient(135deg,#b85b8f,#8f3a6e)}
+  .c4{background:linear-gradient(135deg,#d9a421,#b3801a)} .c5{background:linear-gradient(135deg,#4a90c2,#2d6b96)}
+  .cbody{padding:14px;flex:1;display:flex;flex-direction:column;gap:6px}
+  .title{font-weight:700;font-size:1rem;line-height:1.3;word-break:break-word}
+  .meta{color:var(--muted);font-size:.8rem}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{background:var(--bg);border-radius:20px;padding:2px 10px;font-size:.72rem;color:var(--accent2)}
+  .actions{display:flex;gap:6px;padding:0 14px 14px}
+  .actions button{flex:1;padding:7px;border:1.5px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font-size:.82rem;transition:.15s}
+  .actions button:hover{border-color:var(--accent);color:var(--accent)}
+  .fav{position:absolute;top:10px;right:10px;background:none;border:none;font-size:1.3rem;cursor:pointer;filter:grayscale(1);opacity:.6;transition:.15s;z-index:2}
+  .fav.on{filter:none;opacity:1}
+  .empty{text-align:center;padding:70px 20px;color:var(--muted)}
+  .empty .big{font-size:4rem;margin-bottom:12px}
+  /* чтение */
+  #reader{position:fixed;inset:0;background:rgba(20,25,22,.96);z-index:50;display:none;flex-direction:column}
+  #reader.open{display:flex}
+  .rbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#1c2420;color:#e8e4da}
+  .rbar .rtitle{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+  .rbar button{background:#2f3a33;color:#e8e4da;border:none;border-radius:8px;padding:8px 16px;cursor:pointer;font-size:.9rem}
+  .rbar button:hover{background:#3d4a41}
+  #rcontent{flex:1;overflow:auto;background:#fbfaf6}
+  #rcontent iframe{width:100%;height:100%;border:none}
+  #rcontent pre{white-space:pre-wrap;max-width:760px;margin:0 auto;padding:34px 24px;font-family:Georgia,serif;font-size:1.08rem;line-height:1.75;color:#33302a}
+  /* модалка */
+  #modal{position:fixed;inset:0;background:rgba(30,26,20,.5);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+  #modal.open{display:flex}
+  .mbox{background:var(--panel);border-radius:16px;padding:28px;max-width:420px;width:100%;box-shadow:var(--shadow);text-align:center}
+  .mbox h3{margin-bottom:10px}
+  .mbox p{color:var(--muted);margin-bottom:20px}
+  .mrow{display:flex;gap:10px;justify-content:center}
+  .mrow .btn{flex:1}
+  .btn-ghost{background:var(--line);color:var(--ink)}
+  .btn-danger{background:#c6483a;color:#fff}
+  input[type=file]{display:none}
+  /* тёмная тема */
+  body.dark{--bg:#1d211e;--panel:#28302a;--ink:#e8e4da;--muted:#9aa39a;--line:#3a443c;--shadow:0 10px 30px rgba(0,0,0,.35)}
+  body.dark #rcontent{background:#242a25}
+  body.dark #rcontent pre{color:#e8e4da}
+  body.dark .empty{color:var(--muted)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#2d4a3e;color:#fff;padding:12px 24px;border-radius:12px;box-shadow:var(--shadow);transition:.3s;z-index:70;font-size:.92rem}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  @media(max-width:600px){header h1{font-size:1.4rem}.shelf{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Моя библиотека</h1>
+  <p>Личная книжная полка — работает в интернете</p>
+</header>
+
+<div class="topwrap">
+  <div class="toolbar">
+    <input id="search" type="text" placeholder="🔍 Найти книгу по названию…">
+    <select id="sort">
+      <option value="new">Сначала новые</option>
+      <option value="az">По алфавиту (А–Я)</option>
+      <option value="size">По размеру</option>
+    </select>
+    <select id="filter">
+      <option value="all">Все книги</option>
+      <option value="fav">⭐ Избранное</option>
+      <option value="pdf">PDF</option>
+      <option value="txt">Текст</option>
+      <option value="other">Другие форматы</option>
+    </select>
+    <button class="btn btn-add" onclick="document.getElementById('file').click()">＋ Добавить книгу</button>
+    <button class="btn btn-theme" id="themeBtn" title="Светлая/тёмная тема">🌙</button>
+    <input type="file" id="file" multiple accept=".pdf,.txt,.epub,.fb2,.html,.md,.csv,.json,.doc,.docx">
+  </div>
+</div>
+
+<main>
+  <div class="stats" id="stats"></div>
+  <div id="drop">📖 Перетащи книги сюда — или нажми «Добавить книгу»<br><small>PDF, TXT, EPUB, FB2 и другие текстовые форматы</small></div>
+  <div class="shelf" id="shelf"></div>
+</main>
+
+<div id="reader">
+  <div class="rbar">
+    <span class="rtitle" id="rtitle"></span>
+    <button onclick="downloadCurrent()">⬇ Скачать</button>
+    <button onclick="closeReader()">✕ Закрыть</button>
+  </div>
+  <div id="rcontent"></div>
+</div>
+
+<div id="modal">
+  <div class="mbox">
+    <h3>Удалить книгу?</h3>
+    <p id="mtext"></p>
+    <div class="mrow">
+      <button class="btn btn-ghost" onclick="closeModal()">Отмена</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let books = [];
+try { books = JSON.parse(localStorage.getItem('mylib_books')||'[]'); } catch(e){ books=[]; }
+let currentId = null, pendingName = '';
+
+function save(){ localStorage.setItem('mylib_books', JSON.stringify(books)); }
+
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+function fmt(n){
+  if(n<1024) return n+' Б';
+  if(n<1048576) return (n/1024).toFixed(1)+' КБ';
+  return (n/1048576).toFixed(1)+' МБ';
+}
+function kind(b){
+  if(b.type.includes('pdf')||b.name.toLowerCase().endsWith('.pdf')) return 'pdf';
+  if(['text/plain','text/markdown'].includes(b.type)||/\.(txt|md|csv|json|fb2)$/i.test(b.name)) return 'txt';
+  if(b.type.includes('epub')||b.name.toLowerCase().endsWith('.epub')) return 'epub';
+  return 'other';
+}
+
+function render(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const sort=document.getElementById('sort').value;
+  const filter=document.getElementById('filter').value;
+  let list=books.map((b,i)=>({b,i}));
+  if(q) list=list.filter(o=>o.b.name.toLowerCase().includes(q));
+  if(filter==='fav') list=list.filter(o=>o.b.fav);
+  if(filter==='pdf') list=list.filter(o=>kind(o.b)==='pdf');
+  if(filter==='txt') list=list.filter(o=>kind(o.b)==='txt');
+  if(filter==='other') list=list.filter(o=>!['pdf','txt'].includes(kind(o.b)));
+  if(sort==='az') list.sort((a,b)=>a.b.name.localeCompare(b.b.name,'ru'));
+  if(sort==='size') list.sort((a,b)=>b.b.size-a.b.size);
+  if(sort==='new') list.reverse();
+
+  document.getElementById('stats').innerHTML =
+    '<div class="stat"><b>'+books.length+'</b>всего книг</div>'+
+    '<div class="stat"><b>'+books.filter(b=>b.fav).length+'</b>избранных</div>'+
+    '<div class="stat"><b>'+fmt(books.reduce((s,b)=>s+b.size,0))+'</b>на полке</div>';
+
+  const shelf=document.getElementById('shelf');
+  if(!list.length){
+    shelf.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="big">🐦</div>'+
+      (books.length?'По этому запросу ничего не нашлось':'Полка пуста. Добавь первую книгу — например, свою книжку про волнистых попугайчиков!')+'</div>';
+    return;
+  }
+  shelf.innerHTML=list.map(o=>{
+    const b=o.b;
+    const k=kind(b);
+    const icon=k==='pdf'?'📕':k==='txt'?'📄':k==='epub'?'📗':'📘';
+    const tags=[k.toUpperCase(),fmt(b.size)];
+    return '<div class="card" onclick="openBook('+o.i+')">'+
+      '<button class="fav'+(b.fav?' on':'')+'" onclick="toggleFav('+o.i+');event.stopPropagation()" title="В избранное">★</button>'+
+      '<div class="cover c'+(o.i%6)+'">'+icon+'</div>'+
+      '<div class="cbody"><div class="title">'+esc(b.name)+'</div>'+
+      '<div class="meta">'+new Date(b.date).toLocaleDateString('ru-RU')+'</div>'+
+      '<div class="tags">'+tags.map(t=>'<span class="tag">'+t+'</span>').join('')+'</div></div>'+
+      '<div class="actions">'+
+      '<button onclick="downloadBook('+o.i+');event.stopPropagation()">⬇</button>'+
+      '<button onclick="askDelete('+o.i+');event.stopPropagation()">🗑</button>'+
+      '</div></div>';
+  }).join('');
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function addFiles(files){
+  let loaded=0;
+  [...files].forEach(f=>{
+    if(f.size>8*1048576){ toast('«'+f.name+'» слишком большая (максимум 8 МБ для чтения). Попробуй файл поменьше.'); return; }
+    const r=new FileReader();
+    r.onload=()=>{
+      books.push({name:f.name,size:f.size,type:f.type||'',date:Date.now(),
+        data:r.result,fav:false});
+      save(); render();
+      loaded++; if(loaded===files.length) toast('Добавлено: '+loaded+' ✔');
+    };
+    r.readAsDataURL(f);
+  });
+}
+
+document.getElementById('file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value='';});
+const drop=document.getElementById('drop');
+['dragover','dragenter'].forEach(ev=>document.body.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('hot');}));
+['dragleave','drop'].forEach(ev=>document.body.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('hot');}));
+document.body.addEventListener('drop',e=>{ if(e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+
+function toggleFav(i){books[i].fav=!books[i].fav;save();render();}
+function downloadBook(i){
+  const b=books[i],a=document.createElement('a');
+  a.href=b.data;a.download=b.name;a.click();
+}
+function askDelete(i){pendingName=i;
+  document.getElementById('mtext').textContent='«'+books[i].name+'» исчезнет с полки. Вернуть её будет нельзя.';
+  document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function confirmDelete(){books.splice(pendingName,1);save();render();closeModal();toast('Книга удалена');}
+
+function openBook(i){
+  currentId=i;const b=books[i],k=kind(b);
+  document.getElementById('rtitle').textContent=b.name;
+  const c=document.getElementById('rcontent');
+  if(k==='pdf'){c.innerHTML='<iframe src="'+b.data+'" title="PDF"></iframe>';}
+  else if(k==='txt'){
+    const blob=dataURLtoBlob(b.data);
+    blob.text().then(t=>{c.innerHTML='<pre>'+esc(t)+'</pre>';});
+  } else {c.innerHTML='<div style="padding:60px;text-align:center;color:#8a8378">Этот формат ('+k.toUpperCase()+') можно только скачать и открыть отдельной программой 📘</div>';}
+  document.getElementById('reader').classList.add('open');
+}
+function dataURLtoBlob(u){
+  const p=u.split(','),mime=p[0].match(/:(.*?);/)[1],bin=atob(p[1]);
+  const arr=new Uint8Array(bin.length);
+  for(let j=0;j<bin.length;j++)arr[j]=bin.charCodeAt(j);
+  return new Blob([arr],{type:mime});
+}
+function closeReader(){document.getElementById('reader').classList.remove('open');document.getElementById('rcontent').innerHTML='';}
+function downloadCurrent(){downloadBook(currentId);}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeReader();closeModal();}});
+
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('sort').addEventListener('change',render);
+document.getElementById('filter').addEventListener('change',render);
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'☀️':'🌙';
+  localStorage.setItem('mylib_dark',document.body.classList.contains('dark')?'1':'0');
+});
+if(localStorage.getItem('mylib_dark')==='1'){document.body.classList.add('dark');document.getElementById('themeBtn').textContent='☀️';}
+
+render();
+</script>
+</body>
+</html>
